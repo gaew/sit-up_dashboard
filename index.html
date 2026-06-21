@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sit-Up Challenge Dashboard</title>
+<style>
+  :root {
+    --gold:   #FFD700;
+    --silver: #C0C0C0;
+    --bronze: #CD7F32;
+    --bg:     #0a0e1a;
+    --card:   #121828;
+    --border: #1e2d4a;
+    --accent: #00c6ff;
+    --green:  #00e676;
+    --red:    #ff5252;
+    --text:   #e0e8ff;
+    --muted:  #6b7fa3;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+
+  /* ── Header ─────────────────────────────────────────────────── */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .header h1 {
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, #00c6ff, #0072ff, #7b2ff7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-transform: uppercase;
+  }
+  .header p { color: var(--muted); margin-top: 6px; font-size: 0.9rem; }
+
+  /* ── Stats bar ──────────────────────────────────────────────── */
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 28px;
+    text-align: center;
+    min-width: 130px;
+  }
+  .stat-card .num {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-card .lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* ── Connection badge ──────────────────────────────────────── */
+  .conn-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 0.8rem;
+    margin-bottom: 28px;
+  }
+  .conn-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    transition: background 0.4s;
+  }
+  .conn-dot.live { background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* ── Leaderboard ────────────────────────────────────────────── */
+  .section-title {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding-left: 4px;
+  }
+
+  .leaderboard {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* header row */
+  .lb-header {
+    display: grid;
+    grid-template-columns: 56px 1fr 90px 90px 90px 80px;
+    gap: 8px;
+    padding: 0 16px 8px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+
+  .lb-row {
+    display: grid;
+    grid-template-columns: 56px 1fr 90px 90px 90px 80px;
+    gap: 8px;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    transition: transform 0.3s, border-color 0.3s;
+    animation: fadeIn 0.4s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+  .lb-row:hover { transform: translateX(4px); border-color: var(--accent); }
+
+  /* rank 1/2/3 */
+  .lb-row.rank-1 { border-color: var(--gold);   background: linear-gradient(135deg, #1a1400 0%, var(--card) 60%); }
+  .lb-row.rank-2 { border-color: var(--silver); background: linear-gradient(135deg, #141414 0%, var(--card) 60%); }
+  .lb-row.rank-3 { border-color: var(--bronze); background: linear-gradient(135deg, #1a0f00 0%, var(--card) 60%); }
+
+  .lb-row.inactive { opacity: 0.45; filter: grayscale(0.6); }
+
+  /* rank badge */
+  .rank-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    font-weight: 800;
+    font-size: 1rem;
+    background: var(--border);
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .rank-1 .rank-badge { background: var(--gold);   color: #000; font-size: 1.3rem; }
+  .rank-2 .rank-badge { background: var(--silver); color: #000; }
+  .rank-3 .rank-badge { background: var(--bronze); color: #000; }
+
+  /* player info */
+  .player-info { display: flex; flex-direction: column; overflow: hidden; }
+  .player-name { font-weight: 700; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .device-id   { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+  /* stat cells */
+  .cell { text-align: center; }
+  .cell .val   { font-weight: 700; font-size: 1.05rem; }
+  .cell .sub   { font-size: 0.7rem; color: var(--muted); margin-top: 1px; }
+
+  .cell .val.sets  { color: var(--accent); }
+  .cell .val.reps  { color: #a78bfa; }
+  .cell .val.time  { color: var(--green); }
+
+  /* status pill */
+  .status-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .status-active   { background: rgba(0,230,118,.15); color: var(--green); border: 1px solid var(--green); }
+  .status-inactive { background: rgba(255,82,82,.1);  color: var(--red);   border: 1px solid var(--red); }
+
+  /* ── Empty state ─────────────────────────────────────────────── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 0.9rem; }
+
+  /* ── Footer ─────────────────────────────────────────────────── */
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .footer span { color: var(--accent); }
+
+  /* ── Responsive ──────────────────────────────────────────────── */
+  @media (max-width: 600px) {
+    .lb-header,
+    .lb-row { grid-template-columns: 48px 1fr 70px 70px 70px; }
+    .lb-header .col-time,
+    .lb-row   .col-time { display: none; }
+    .lb-header { font-size: 0.62rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>&#127939; Sit-Up Challenge</h1>
+  <p>Real-time leaderboard — powered by ESP32 via MQTT</p>
+</div>
+
+<div style="text-align:center; margin-bottom: 20px;">
+  <div class="conn-badge">
+    <div class="conn-dot" id="connDot"></div>
+    <span id="connLabel">Connecting…</span>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-card">
+    <div class="num" id="statActive">0</div>
+    <div class="lbl">Active Devices</div>
+  </div>
+  <div class="stat-card">
+    <div class="num" id="statTotal">0</div>
+    <div class="lbl">Total Players</div>
+  </div>
+  <div class="stat-card">
+    <div class="num" id="statReps">0</div>
+    <div class="lbl">Total Reps</div>
+  </div>
+  <div class="stat-card">
+    <div class="num" id="statSets">0</div>
+    <div class="lbl">Total Sets</div>
+  </div>
+</div>
+
+<div class="leaderboard">
+  <p class="section-title">Leaderboard</p>
+
+  <div class="lb-header">
+    <div></div>
+    <div>Player</div>
+    <div style="text-align:center">Sets</div>
+    <div style="text-align:center">Reps</div>
+    <div style="text-align:center col-time">Best Time</div>
+    <div style="text-align:center">Status</div>
+  </div>
+
+  <div id="lbBody">
+    <div class="empty-state">
+      <div class="icon">&#128267;</div>
+      <p>Waiting for ESP32 devices…<br>MQTT topic: <strong>situp/&lt;device_id&gt;</strong></p>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  Last updated: <span id="lastUpdated">—</span> &nbsp;|&nbsp; MQTT broker: <span>localhost:1883</span>
+</div>
+
+<script>
+  const WS_URL = `ws://${location.host}/sit-up_dashboard/ws`;
+
+  const connDot   = document.getElementById('connDot');
+  const connLabel = document.getElementById('connLabel');
+  const lbBody    = document.getElementById('lbBody');
+  const statActive = document.getElementById('statActive');
+  const statTotal  = document.getElementById('statTotal');
+  const statReps   = document.getElementById('statReps');
+  const statSets   = document.getElementById('statSets');
+  const lastUpdated = document.getElementById('lastUpdated');
+
+  const rankEmoji = ['🥇', '🥈', '🥉'];
+
+  function formatTime(sec) {
+    if (sec == null) return '—';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return m > 0 ? `${m}m ${s.toString().padStart(2,'0')}s` : `${s}s`;
+  }
+
+  function renderLeaderboard(packet) {
+    const { data, active_count, total_count, timestamp } = packet;
+
+    // stats bar
+    statActive.textContent = active_count;
+    statTotal.textContent  = total_count;
+    statReps.textContent   = data.reduce((s, d) => s + (d.total_reps || 0), 0);
+    statSets.textContent   = data.reduce((s, d) => s + (d.completed_sets || 0), 0);
+    lastUpdated.textContent = new Date(timestamp).toLocaleTimeString();
+
+    if (data.length === 0) {
+      lbBody.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">&#128267;</div>
+          <p>Waiting for ESP32 devices…<br>MQTT topic: <strong>situp/&lt;device_id&gt;</strong></p>
+        </div>`;
+      return;
+    }
+
+    lbBody.innerHTML = data.map((dev, idx) => {
+      const rank = idx + 1;
+      const rankClass = rank <= 3 ? `rank-${rank}` : '';
+      const rankLabel = rank <= 3 ? rankEmoji[idx] : rank;
+      const inactive  = dev.status !== 'active';
+
+      return `
+      <div class="lb-row ${rankClass} ${inactive ? 'inactive' : ''}">
+        <div class="rank-badge">${rankLabel}</div>
+
+        <div class="player-info">
+          <div class="player-name">${escHtml(dev.player_name)}</div>
+          <div class="device-id">${escHtml(dev.device_id)}</div>
+        </div>
+
+        <div class="cell">
+          <div class="val sets">${dev.completed_sets}</div>
+          <div class="sub">sets</div>
+        </div>
+
+        <div class="cell">
+          <div class="val reps">${dev.total_reps}</div>
+          <div class="sub">reps</div>
+        </div>
+
+        <div class="cell col-time">
+          <div class="val time">${formatTime(dev.best_time)}</div>
+          <div class="sub">best set</div>
+        </div>
+
+        <div class="cell">
+          <span class="status-pill ${inactive ? 'status-inactive' : 'status-active'}">
+            ${inactive ? 'Offline' : 'Live'}
+          </span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+
+  // ── WebSocket with auto-reconnect ─────────────────────────────
+  let ws, reconnectTimer;
+
+  function connect() {
+    clearTimeout(reconnectTimer);
+    ws = new WebSocket(WS_URL);
+
+    ws.onopen = () => {
+      connDot.classList.add('live');
+      connLabel.textContent = 'Connected';
+    };
+
+    ws.onmessage = (e) => {
+      try {
+        const packet = JSON.parse(e.data);
+        if (packet.type === 'leaderboard') renderLeaderboard(packet);
+      } catch {}
+    };
+
+    ws.onclose = ws.onerror = () => {
+      connDot.classList.remove('live');
+      connLabel.textContent = 'Reconnecting…';
+      reconnectTimer = setTimeout(connect, 3000);
+    };
+  }
+
+  connect();
+</script>
+</body>
+</html>
